@@ -2,11 +2,11 @@
 
 #include <cmath>
 
-SphereObject::SphereObject(const Material *material, const Vec3 *center, float radius)
+SphereObject::SphereObject(const Material &material, const Vec3 &center, float radius)
     : Object(material), center(center), rad(radius) {}
 
-RayObjIntersection SphereObject::rayIntersection(const Ray &ray) const {
-    Vec3 C = *center;
+RayObjIntersection SphereObject::rayIntersection(const Ray3 &ray, float minT, float maxT) const {
+    Vec3 C = center;
     Vec3 o = ray.o;
     Vec3 d = ray.d;
     Vec3 oc = o - C;
@@ -18,17 +18,17 @@ RayObjIntersection SphereObject::rayIntersection(const Ray &ray) const {
     }
     float sqrtDet = std::sqrt(det);
     float t = (-b - sqrtDet) / 2;
-    if (t < 0) {
+    if (t < minT) {
         t = (-b + sqrtDet) / 2;
     }
-    if (t < 0) {
+    if (t < minT || t > maxT) {
         return RayObjIntersection::noIntersection(ray);
     }
     Vec3 normal = (o + d * t - C).normalized();
 
-    return RayObjIntersection{t, ray, normal, this};
+    return RayObjIntersection{ray.at(t), t, ray, normal, this};
 }
 
 std::ostream &operator<<(std::ostream &ostr, const SphereObject &sphere) {
-    return ostr << "Sphere( " << *sphere.center << ", " << sphere.rad << ")";
+    return ostr << "Sphere( " << sphere.center << ", " << sphere.rad << ")";
 }

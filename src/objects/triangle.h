@@ -7,12 +7,12 @@
 class TriangleObject : public Object
 {
 public:
-    TriangleObject(const Material *material, const Vec3 *a, const Vec3 *b, const Vec3 *c);
+    TriangleObject(const Material &material, const Vec3 &a, const Vec3 &b, const Vec3 &c);
 
-    RayObjIntersection rayIntersection(const Ray &ray) const override;
+    RayObjIntersection rayIntersection(const Ray3 &ray, float minT, float maxT) const override;
 
 private:
-    const Vec3 *a, *b, *c;
+    Vec3 a, b, c;
     Vec3 normal;
 };
 

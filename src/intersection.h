@@ -8,11 +8,12 @@ class Object;
 class RayObjIntersection
 {
 public:
-    RayObjIntersection(float t, const Ray &ray, const Vec3 &normal, const Object *obj);
-    static RayObjIntersection noIntersection(Ray ray);
+    RayObjIntersection(const Point3 &p, float t, const Ray3 &ray, const Vec3 &normal, const Object *obj);
+    static const RayObjIntersection noIntersection(const Ray3 &ray);
 
+    Point3 p;
     float t;
-    Ray ray;
+    Ray3 ray;
     Vec3 normal;
     const Object *obj;
 };

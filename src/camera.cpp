@@ -11,11 +11,11 @@ Camera::Camera(const Vec3 &pos, const Vec3 &gaze, const Vec3 &up)
     v = u.cross(w);
 }
 
-Ray Camera::getPxRay(int x, int y) const
+Ray3 Camera::getPxRay(int x, int y) const
 {
     Vec3 samplePoint = camToWorld(vp_pos + Vec3((x + 0.5) * px_width, - (y + 0.5) * px_height, 0));
     Vec3 eyeRay = (samplePoint - e).normalized();
-    return Ray(samplePoint, eyeRay);
+    return Ray3(samplePoint, eyeRay);
 }
 
 Vec3 Camera::camToWorld(const Vec3 &pos) const{

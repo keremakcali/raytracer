@@ -9,13 +9,13 @@ class Object
 {
 public:
     virtual ~Object() = default;
-    virtual RayObjIntersection rayIntersection(const Ray &ray) const = 0;
+    virtual RayObjIntersection rayIntersection(const Ray3 &ray, float minT, float maxT) const = 0;
 
     const Material &getMaterial() const;
 
 protected:
-    Object(const Material *material);
-    const Material *material;
+    Object(const Material &material);
+    const Material &material;
 };
 
 #endif

@@ -9,7 +9,7 @@ class RayTracer
 public:
     RayTracer(const Scene &scene);
 
-    Bitmap render();
+    std::vector<Color3> render();
 
 private:
     Vec3 shade(const RayObjIntersection &intersection, int depth) const;

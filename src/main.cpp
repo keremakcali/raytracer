@@ -6,15 +6,22 @@
 #include "scene.h"
 #include "raytracer.h"
 
-void writeImage(const Bitmap &bitmap, const std::string &filename) {
+void writeImage(int w, int h, const std::vector<Color3> &pxVals, const std::string &filename) {
     std::ofstream outFile(filename, std::ios::binary);
     if (!outFile.is_open()) {
         throw FileIOException("Could not open output file: " + filename);
     }
     outFile << "P6\n";
-    outFile << bitmap.width << " " << bitmap.height << "\n";
+    outFile << w << " " << h << "\n";
     outFile << "255\n";
-    outFile.write(reinterpret_cast<const char *>(bitmap.pixels.data()), bitmap.pixels.size() * sizeof(Color));
+    for (int i = 0; i < pxVals.size(); i++) {
+        uint8_t r = static_cast<uint8_t>(pxVals[i].r());
+        uint8_t g = static_cast<uint8_t>(pxVals[i].g());
+        uint8_t b = static_cast<uint8_t>(pxVals[i].b());
+        outFile.write(reinterpret_cast<const char *>(&r), 1);
+        outFile.write(reinterpret_cast<const char *>(&g), 1);
+        outFile.write(reinterpret_cast<const char *>(&b), 1);
+    }
 }
 
 int main(int argc, char **argv) {
@@ -30,8 +37,9 @@ int main(int argc, char **argv) {
         }
         Scene scene = Scene::parseSceneJson(file);
         RayTracer rt = RayTracer(scene);
-        Bitmap bitmap = rt.render();
-        writeImage(bitmap, argv[3]);
+        std::vector<Color3> pxVals = rt.render();
+        const Camera &cam = scene.getCameras()[0];
+        writeImage(cam.res_h, cam.res_v, pxVals, argv[3]);
     } catch (const RayTracerException &e) {
         std::cerr << "Error: " << e.what() << "\n";
         return 1;

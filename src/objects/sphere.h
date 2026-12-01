@@ -7,14 +7,14 @@
 
 class SphereObject : public Object {
 public:
-    SphereObject(const Material *material, const Vec3 *center, float radius);
+    SphereObject(const Material &material, const Vec3 &center, float radius);
 
-    RayObjIntersection rayIntersection(const Ray &ray) const override;
+    RayObjIntersection rayIntersection(const Ray3 &ray, float minT, float maxT) const override;
 
     friend std::ostream &operator<<(std::ostream &ostr, const SphereObject &sphere);
 
 private:
-    const Vec3 *center;
+    Vec3 center;
     float rad;
 };
 

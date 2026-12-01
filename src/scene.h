@@ -31,7 +31,7 @@ public:
     const Light &getAmbientLight() const;
     const std::vector<Light> &getPointLights() const;
 
-    RayObjIntersection intersectClosestObj(const Ray &pxRay) const;
+    RayObjIntersection intersectClosestObj(const Ray3 &pxRay) const;
 
 private:
     Scene() = default;

@@ -6,7 +6,7 @@
 
 RayTracer::RayTracer(const Scene &scene) : scene(scene) {}
 
-Bitmap RayTracer::render() {
+std::vector<Color3> RayTracer::render() {
     if (scene.getCameras().empty()) {
         throw RayTracerException("No cameras available to render");
     }
@@ -15,29 +15,25 @@ Bitmap RayTracer::render() {
     const int res_v = cam.res_v;
 
     int totalPixel = res_h * res_v;
-    std::vector<Color> pixelVals(totalPixel);
+    std::vector<Color3> pixelVals(totalPixel);
     for (int y = 0; y < res_v; y++) {
         std::cout << "\r" << res_h * y << "/" << totalPixel << "           ";
         for (int x = 0; x < res_h; x++) {
-            Ray pxRay = cam.getPxRay(x, y);
+            Ray3 pxRay = cam.getPxRay(x, y);
             RayObjIntersection rayIntersection = scene.intersectClosestObj(pxRay);
             Vec3 color = shade(rayIntersection, 0).round().clip(255);
             int nPix = (y * res_h) + x;
-            pixelVals[nPix] = Color{
-                static_cast<uint8_t>(color.r()),
-                static_cast<uint8_t>(color.g()),
-                static_cast<uint8_t>(color.b())
-            };
+            pixelVals[nPix] = color;
         }
     }
 
     std::cout << "\r Completed!         \n";
-    return Bitmap{res_h, res_v, pixelVals};
+    return pixelVals;
 }
 
 Vec3 RayTracer::shade(const RayObjIntersection &intersection, int depth) const {
     if (!intersection.obj) {
-        return scene.backgroundColor;
+        return depth == 0 ? scene.backgroundColor : Color3{0,0,0};
     }
     if (depth > scene.maxRecursionDepth) {
         return Vec3(0.0);
@@ -57,7 +53,7 @@ Vec3 RayTracer::shade(const RayObjIntersection &intersection, int depth) const {
             continue;
         }
         float lightT = lightVec.length();
-        Ray shadowRay{pos, lightVec.normalized()};
+        Ray3 shadowRay{pos, lightVec.normalized()};
         shadowRay.o += shadowRay.d * scene.shadowRayEpsilon;
         RayObjIntersection shadowRayIntersection = scene.intersectClosestObj(shadowRay);
 
@@ -73,7 +69,7 @@ Vec3 RayTracer::shade(const RayObjIntersection &intersection, int depth) const {
     {
         Vec3 intersectionPos = intersection.ray.at(intersection.t);
         Vec3 a = intersection.ray.d.proj(intersection.normal);
-        Ray reflected{intersectionPos, (intersection.ray.d - 2 * a).normalized()};
+        Ray3 reflected{intersectionPos, (intersection.ray.d - 2 * a).normalized()};
         reflected.o += reflected.d * scene.shadowRayEpsilon;
         RayObjIntersection mirrorThing = scene.intersectClosestObj(reflected);
         Vec3 mirrorShade = shade(mirrorThing, depth + 1) * intersection.obj->getMaterial().mirrorR;

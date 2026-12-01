@@ -16,7 +16,7 @@ public:
 
     Vec3 camToWorld(const Vec3 &pos) const;
 
-    Ray getPxRay(int x, int y) const;
+    Ray3 getPxRay(int x, int y) const;
 
     friend std::ostream &operator<<(std::ostream &ostr, const Camera &cam);
 

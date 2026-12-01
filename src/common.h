@@ -51,25 +51,19 @@ private:
     float vals[3];
 };
 
-class Ray {
+using Point3 = Vec3;
+
+class Ray3 {
 public:
-    Ray(const Vec3 &origin, const Vec3 &direction);
+    Ray3(const Point3 &origin, const Vec3 &direction);
 
     Vec3 at(float t) const;
-    Ray proj(const Vec3 &n, const Vec3 &p);
-
-    Vec3 o, d;
+    Ray3 proj(const Vec3 &n, const Vec3 &p);
+    Point3 o;
+    Vec3 d;
 };
 
-struct Color {
-    uint8_t r, g, b;
-};
-
-struct Bitmap {
-    int width;
-    int height;
-    std::vector<Color> pixels;
-};
+using Color3 = Vec3;
 
 class RayTracerException : public std::runtime_error {
 public:

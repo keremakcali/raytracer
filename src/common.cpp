@@ -101,18 +101,18 @@ Vec3 Vec3::round() const {
     return Vec3(std::round(vals[0]), std::round(vals[1]), std::round(vals[2]));
 }
 
-Ray::Ray(const Vec3 &origin, const Vec3 &direction) : o(origin), d(direction) {
+Ray3::Ray3(const Vec3 &origin, const Vec3 &direction) : o(origin), d(direction) {
     if (std::abs(d.length() - 1) > 0.001) {
         throw MathException("Ray direction must be normalized");
     }
 }
 
-Vec3 Ray::at(float t) const {
+Vec3 Ray3::at(float t) const {
     return o + t * d;
 }
 
-Ray Ray::proj(const Vec3 &n, const Vec3 &p) {
+Ray3 Ray3::proj(const Vec3 &n, const Vec3 &p) {
     Vec3 o_proj = o - o.proj(n);
     Vec3 dir_proj = d - d.proj(n);
-    return Ray(o - o.proj(n), d - d.proj(n));
+    return Ray3(o - o.proj(n), d - d.proj(n));
 }

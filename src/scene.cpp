@@ -48,17 +48,14 @@ const std::vector<Light> &Scene::getPointLights() const {
     return pointLights;
 }
 
-RayObjIntersection Scene::intersectClosestObj(const Ray &ray) const
+RayObjIntersection Scene::intersectClosestObj(const Ray3 &ray) const
 {
     RayObjIntersection closest = RayObjIntersection::noIntersection(ray);
     int nObjects = objects.size();
     for (int i = 0; i < nObjects; i++)
     {
         Object *obj = objects[i].get();
-        RayObjIntersection intersection = obj->rayIntersection(ray);
-        if (intersection.t < 0) {
-            continue;
-        }
+        RayObjIntersection intersection = obj->rayIntersection(ray, 0, std::numeric_limits<float>::max());
 
         if (intersection.t < closest.t) {
             closest = intersection;
@@ -297,7 +294,7 @@ Scene Scene::parseSceneJson(std::ifstream &jsonFile)
                                    ? std::stoi(getStr(sphereObject.at("Center")))
                                    : std::stoi(getStr(sphereObject.at("Point")));
                 float rad = std::stof(getStr(sphereObject.at("Radius")));
-                scene.objects.push_back(std::make_unique<SphereObject>(scene.getMaterialP(matId), scene.getVertexP(centerId), rad));
+                scene.objects.push_back(std::make_unique<SphereObject>(scene.getMaterial(matId), scene.getVertex(centerId), rad));
             }
         }
 
@@ -314,7 +311,7 @@ Scene Scene::parseSceneJson(std::ifstream &jsonFile)
                 std::stringstream ss(indicesStr);
                 int idx0, idx1, idx2;
                 if (ss >> idx0 >> idx1 >> idx2) {
-                    scene.objects.push_back(std::make_unique<TriangleObject>(scene.getMaterialP(matId), scene.getVertexP(idx0), scene.getVertexP(idx1), scene.getVertexP(idx2)));
+                    scene.objects.push_back(std::make_unique<TriangleObject>(scene.getMaterial(matId), scene.getVertex(idx0), scene.getVertex(idx1), scene.getVertex(idx2)));
                 }
             }
         }
@@ -335,7 +332,7 @@ Scene Scene::parseSceneJson(std::ifstream &jsonFile)
                 int j = 0;
                 while (ss >> indices[j++]) {
                     if (j >= 3) {
-                        scene.objects.push_back(std::make_unique<TriangleObject>(scene.getMaterialP(matId), scene.getVertexP(indices[0]), scene.getVertexP(indices[1]), scene.getVertexP(indices[2])));
+                        scene.objects.push_back(std::make_unique<TriangleObject>(scene.getMaterial(matId), scene.getVertex(indices[0]), scene.getVertex(indices[1]), scene.getVertex(indices[2])));
                         j = 0;
                     }
                 }
@@ -353,7 +350,7 @@ Scene Scene::parseSceneJson(std::ifstream &jsonFile)
                                   ? std::stoi(getStr(planeObject.at("Center")))
                                   : std::stoi(getStr(planeObject.at("Point")));
                 Vec3 normal = Vec3(getStr(planeObject.at("Normal")));
-                scene.objects.push_back(std::make_unique<PlaneObject>(scene.getMaterialP(matId), scene.getVertexP(pointId), normal));
+                scene.objects.push_back(std::make_unique<PlaneObject>(scene.getMaterial(matId), scene.getVertex(pointId), normal));
             }
         }
     }
